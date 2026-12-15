@@ -1,7 +1,9 @@
-package com.smart.mirror.side.project;
+package com.smart.mirror.side.project.controller;
 
-import org.springframework.web.bind.annotation.GetMapping;
+import com.smart.mirror.side.project.domain.SmartMirrorService;
+import com.smart.mirror.side.project.dto.SmartMirrorUserChat;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -16,8 +18,8 @@ public class SmartMirrorController {
     }
 
     @PostMapping
-    public String getSmartMirrorResponse(String question){
-        return this.smartMirrorService.getSmartMirrorResponse(question);
+    public String getSmartMirrorResponse(@RequestBody SmartMirrorUserChat smartMirrorUserChat){
+        return this.smartMirrorService.getSmartMirrorResponse(smartMirrorUserChat);
     }
 
 }

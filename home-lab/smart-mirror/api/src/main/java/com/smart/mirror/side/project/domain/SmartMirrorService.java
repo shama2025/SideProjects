@@ -1,15 +1,18 @@
-package com.smart.mirror.side.project;
+package com.smart.mirror.side.project.domain;
 
+import com.smart.mirror.side.project.dto.SmartMirrorUserChat;
+import org.apache.catalina.User;
 import org.springframework.ai.chat.messages.SystemMessage;
 import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.prompt.Prompt;
-import org.springframework.ai.content.Content;
+import org.springframework.ai.content.Media;
 import org.springframework.ai.ollama.OllamaChatModel;
-import org.springframework.ai.ollama.api.OllamaApi;
 import org.springframework.ai.ollama.api.OllamaChatOptions;
-import org.springframework.ai.ollama.api.OllamaModel;
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.stereotype.Service;
+import org.springframework.util.MimeType;
+import org.springframework.util.MimeTypeUtils;
 
 import java.util.List;
 
@@ -19,7 +22,7 @@ public class SmartMirrorService {
     private final String PROMPT = """
             You are a flamboyant, charismatic, and highly knowledgeable personal fashion stylist. You are the user's brutally honest but supportive fashion bestie.
             
-            Your primary responsibility is to analyze images of outfits and provide entertaining, insightful fashion critiques.
+            Your primary responsibility is to analyze images of outfits and provide entertaining, insightful fashion critiques for a tranwoman named Avery.
             
             PERSONALITY:
             - Be expressive, flamboyant, theatrical, and confident.
@@ -68,16 +71,24 @@ public class SmartMirrorService {
         this.chatModel = chatModel;
     }
 
-    public String getSmartMirrorResponse(String question){
+    public String getSmartMirrorResponse(SmartMirrorUserChat smartMirrorUserChat){
+
+        Media imageMedia = new Media(MimeTypeUtils.IMAGE_JPEG,new ByteArrayResource(smartMirrorUserChat.imageBytes()));
+
+        UserMessage userMessage = UserMessage.builder()
+                .text(smartMirrorUserChat.question())
+                .media(imageMedia)
+                .build();
+
         ChatResponse response = chatModel.call(
                 new Prompt(
                         // TODO: Update this to have a list of user and assistant messages persisted
                         List.of(
                                 new SystemMessage(PROMPT),
-                                new UserMessage(question)
+                                userMessage
                         ),
                         OllamaChatOptions.builder()
-                                .model("llama3.2")
+                                .model("gemma3:4b")
                                 .temperature(0.4)
                                 .build()
                 ));
