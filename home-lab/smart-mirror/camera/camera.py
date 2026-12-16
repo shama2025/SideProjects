@@ -1,6 +1,5 @@
 # This file will focus on taking a picture and writing that picture as bytes and send it to a sping boot api
 import requests
-import json
 import base64
 from datetime import datetime, timezone
 
@@ -30,6 +29,8 @@ def call_smart_mirror():
 
     response = requests.post(f"{API_URL}/home-lab/smart-mirror",headers=headers,json=body)
 
+
     print(response.json()['response'])
+    print(response.json()['chatDateTime'])
 
 call_smart_mirror()
