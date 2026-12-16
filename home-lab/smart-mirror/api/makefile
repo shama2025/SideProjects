@@ -7,3 +7,12 @@ model-run:
 
 model-start:
 	ollama serve
+
+start:
+	brew services start mysql
+
+stop:
+	brew services stop mysql
+
+restart:
+	brew services restart mysql

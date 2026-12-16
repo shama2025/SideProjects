@@ -1,9 +1,12 @@
 use smart_mirror_chat;
 
+drop table if exists chat;
+drop table if exists user_chat;
+drop table if exists ai_chat;
+
 create table if not exists user_chat(
 	user_chat_id int PRIMARY key auto_increment,
 	question text not null,
-	image_bytes blob not null,
 	chat_datetime datetime not null
 );
 

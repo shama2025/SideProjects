@@ -2,6 +2,7 @@
 import requests
 import json
 import base64
+from datetime import datetime, timezone
 
 API_URL = "http://localhost:8080"
 
@@ -21,12 +22,14 @@ def call_smart_mirror():
     }
 
     body = {
+        "chatId": 0,
         "question": question,
-        "imageBytes": image_base64
+        "imageBytes": image_base64,
+        "chatDateTime": datetime.now(timezone.utc).replace(tzinfo=None).isoformat()
     }
 
     response = requests.post(f"{API_URL}/home-lab/smart-mirror",headers=headers,json=body)
 
-    print(response.text)
+    print(response.json()['response'])
 
 call_smart_mirror()

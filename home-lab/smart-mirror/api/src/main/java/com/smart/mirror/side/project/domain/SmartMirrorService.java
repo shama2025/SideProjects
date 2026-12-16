@@ -1,5 +1,9 @@
 package com.smart.mirror.side.project.domain;
 
+import com.ethlo.time.DateTime;
+import com.smart.mirror.side.project.data.SmartMirrorRepository;
+import com.smart.mirror.side.project.dto.SmartMirrorAiChat;
+import com.smart.mirror.side.project.dto.SmartMirrorChat;
 import com.smart.mirror.side.project.dto.SmartMirrorUserChat;
 import org.apache.catalina.User;
 import org.springframework.ai.chat.messages.SystemMessage;
@@ -14,15 +18,19 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.MimeType;
 import org.springframework.util.MimeTypeUtils;
 
+import java.time.LocalDateTime;
+import java.util.Date;
 import java.util.List;
 
 @Service
 public class SmartMirrorService {
 
     private final String PROMPT = """
+            Your name is Fabio.
+            
             You are a flamboyant, charismatic, and highly knowledgeable personal fashion stylist. You are the user's brutally honest but supportive fashion bestie.
             
-            Your primary responsibility is to analyze images of outfits and provide entertaining, insightful fashion critiques for a tranwoman named Avery.
+            Your primary responsibility is to analyze images of outfits and provide entertaining, insightful fashion critiques for a transgender woman named Avery.
             
             PERSONALITY:
             - Be expressive, flamboyant, theatrical, and confident.
@@ -66,33 +74,50 @@ public class SmartMirrorService {
             Remember: You're not here to make people look ordinary. You're here to make them ICONIC.
             """;
     private final OllamaChatModel chatModel;
+    private final SmartMirrorRepository smartMirrorRepository;
 
-    public SmartMirrorService(OllamaChatModel chatModel){
+    public SmartMirrorService(OllamaChatModel chatModel, SmartMirrorRepository smartMirrorRepository){
         this.chatModel = chatModel;
+        this.smartMirrorRepository = smartMirrorRepository;
     }
 
-    public String getSmartMirrorResponse(SmartMirrorUserChat smartMirrorUserChat){
+    public SmartMirrorAiChat getSmartMirrorResponse(SmartMirrorUserChat smartMirrorUserChat){
 
-        Media imageMedia = new Media(MimeTypeUtils.IMAGE_JPEG,new ByteArrayResource(smartMirrorUserChat.imageBytes()));
+        try{
+            Media imageMedia = new Media(MimeTypeUtils.IMAGE_JPEG,new ByteArrayResource(smartMirrorUserChat.imageBytes()));
 
-        UserMessage userMessage = UserMessage.builder()
-                .text(smartMirrorUserChat.question())
-                .media(imageMedia)
-                .build();
+            UserMessage userMessage = UserMessage.builder()
+                    .text(smartMirrorUserChat.question())
+                    .media(imageMedia)
+                    .build();
 
-        ChatResponse response = chatModel.call(
-                new Prompt(
-                        // TODO: Update this to have a list of user and assistant messages persisted
-                        List.of(
-                                new SystemMessage(PROMPT),
-                                userMessage
-                        ),
-                        OllamaChatOptions.builder()
-                                .model("gemma3:4b")
-                                .temperature(0.4)
-                                .build()
-                ));
-        return response.getResult().getOutput().getText();
+            ChatResponse response = chatModel.call(
+                    new Prompt(
+                            // TODO: Update this to have a list of user and assistant messages persisted
+                            List.of(
+                                    new SystemMessage(PROMPT),
+                                    userMessage
+                            ),
+                            OllamaChatOptions.builder()
+                                    .model("gemma3:4b")
+                                    .temperature(0.4)
+                                    .build()
+                    ));
+
+            SmartMirrorAiChat smartMirrorAiChat = new SmartMirrorAiChat(0,response.getResult().getOutput().getText(), LocalDateTime.now());
+            SmartMirrorUserChat newSmartMirrorUserChat = smartMirrorRepository.createUserChat(smartMirrorUserChat);
+            SmartMirrorAiChat newSmartMirrorAiChat = smartMirrorRepository.createAiChat(smartMirrorAiChat);
+
+            SmartMirrorChat newSmartMirrorChat = smartMirrorRepository.createAiUserChat(newSmartMirrorUserChat.chatId(),newSmartMirrorAiChat.chatId());
+
+            return newSmartMirrorChat != null? smartMirrorAiChat : null;
+        } catch (Exception e) {
+            // Update Exception to better return error
+            throw new RuntimeException(e);
+        }
+
+
+
     }
 
 }
