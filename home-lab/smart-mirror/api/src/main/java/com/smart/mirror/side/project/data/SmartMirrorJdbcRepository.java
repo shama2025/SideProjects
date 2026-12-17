@@ -2,10 +2,13 @@ package com.smart.mirror.side.project.data;
 
 import com.smart.mirror.side.project.dto.SmartMirrorAiChat;
 import com.smart.mirror.side.project.dto.SmartMirrorChat;
+import com.smart.mirror.side.project.dto.SmartMirrorChatGroup;
 import com.smart.mirror.side.project.dto.SmartMirrorUserChat;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.stereotype.Repository;
+
+import java.util.List;
 
 @Repository
 public class SmartMirrorJdbcRepository implements SmartMirrorRepository{
@@ -60,5 +63,18 @@ public class SmartMirrorJdbcRepository implements SmartMirrorRepository{
 
         return new SmartMirrorChat(keyHolder.getKey().intValue(),userChatId,aiChatId);
 
+    }
+
+    @Override
+    public List<SmartMirrorChatGroup> fetchAllchats() {
+        final String sql = """
+                select u.chat_id,u.question,u.chat_datetime, a.chat_id,a.response, a.chat_datetime
+                from user_chat u
+                inner join ai_chat a on a.chat_id = u.chat_id;
+                """;
+
+        return jdbcClient.sql(sql)
+                .query(new SmartMirrorChatHistoryWrapper())
+                .list();
     }
 }
