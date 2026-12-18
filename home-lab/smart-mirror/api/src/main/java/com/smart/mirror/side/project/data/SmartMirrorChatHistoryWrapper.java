@@ -22,7 +22,7 @@ public class SmartMirrorChatHistoryWrapper implements RowMapper<SmartMirrorChatG
 
         SmartMirrorAiChat smartMirrorAiChat = new SmartMirrorAiChat(
                 rs.getInt("a.chat_id"),
-                rs.getString("a.prompt"),
+                rs.getString("a.response"),
                 rs.getObject("a.chat_datetime",LocalDateTime.class)
         );
 

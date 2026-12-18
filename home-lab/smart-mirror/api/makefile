@@ -5,7 +5,7 @@ MODEL := gemma3:4b
 model-run:
 	ollama run $(MODEL)
 
-model-start:
+model-restart:
 	ollama serve
 
 start:

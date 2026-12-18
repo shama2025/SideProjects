@@ -2,10 +2,11 @@
 import requests
 import base64
 from datetime import datetime, timezone
+from txt_to_speech import text_to_speech
 
 API_URL = "http://localhost:8080"
 
-def read_image(image_path="avery_image_1.jpg"):
+def read_image(image_path="avery_image_2.jpg"):
     with open(image_path,"rb") as f:
         image_bytes = f.read()
     return image_bytes    
@@ -14,7 +15,7 @@ def read_image(image_path="avery_image_1.jpg"):
 def call_smart_mirror():
     image_bytes = read_image()
     image_base64 = base64.b64encode(image_bytes).decode("utf-8")
-    question = "Does this outfit look good on me?"
+    question = "Does this outfit look better on me than the previous one?"
 
     headers={
         "Content-type": "application/json"
@@ -32,5 +33,7 @@ def call_smart_mirror():
 
     print(response.json()['response'])
     print(response.json()['chatDateTime'])
+    print(response.json()['chatId'])
+    text_to_speech(response.json()['response'])
 
 call_smart_mirror()
